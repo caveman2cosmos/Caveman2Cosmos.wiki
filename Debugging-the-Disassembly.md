@@ -8,7 +8,7 @@ However you can still use the same tools of stepping through the code and inspec
 # Registers
 These are the symbolic names for the "variables" that assembly operations operate on. 
 In our case they are: `EAX`, `EBX`, `ECX`, `EDX`, `ESI`, `EDI`, `EIP`, `ESP`, `EBP`, `EFL`.
-Some of these registers have special means and uses depending on the context.
+Some of these registers have special meanings and uses depending on the context.
 The `E*X` registers are general purpose registers, but in some cases are assigned specific uses. For instance when calling a member function of an object, `ECX` [often points](https://docs.microsoft.com/en-us/cpp/cpp/thiscall?view=vs-2019) to the `this` pointer.
 #### You can view the value of these at all times using the Registers debug window (Debug > Windows > Registers, at the very bottom).
 
