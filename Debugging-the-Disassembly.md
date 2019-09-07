@@ -20,7 +20,7 @@ They can refer to functions or data, it is all just bytes in memory that can be 
 
 Here you can see a couple of different uses:
 * To jump directly to a position in the code (`je` means "jump if equal", where "equal" was calculated in a previous instruction further up). Once compiled the code is entirely static in memory, and thus can be referred to by hard coded addressed in this manner. If statements in the code will generally be compiled into jump commands of this type.
-* A value being copied from a memory address, where the address is specified by another register with an offset applied, into a register. This usually indicates values being read from class members. e.g. Reading `eax+4`, if `eax` points to the start of a `CvUnit`, would return the `CvEntity*` of that unit. This is because, when `CvUnit` is laid out in memory, `CvEntity* m_pEntity;` is at an offset of 4 bytes from the start of the object (the first 4 bytes are taken by something called a vtable which I won't go into here).
+* A value being copied from a memory address, where the address is specified by another register with an offset applied, into a register. This usually indicates values being read from class members. e.g. Reading `eax+4`, if `eax` points to the start of a `CvUnit`, would return the `CvEntity*` of that unit. This is because, when `CvUnit` is laid out in memory, `CvEntity* m_pEntity;` is at an offset of 4 bytes from the start of the object (the first 4 bytes are taken by something called a vtable pointer which I won't go into here).
 * A value being copied from a register directly into an address, where the address is specified by another register with an offset applied. This generally indicates a class data member is being written to.
 
 # The Stack
@@ -49,7 +49,7 @@ Simply cast any number or register to the type you want to view it as. You will 
 
 Here you can see that `ESI` contains the address of a `CvUnit` object. I can either cast it directly or I can cast a memory address directly.
 
-How do you know what type to cast it to? Well you will need to work it out, or you can try guessing. For instance if you have part of the DLL callstack intact then you can guess from context what objects the exe might be operating on an try them out. If the casted object is gibberish then probably it isn't that type (OR it is a pointer invalidation bug and the memory was already freed and reused by something else).
+How do you know what type to cast it to? Well you will need to work it out, or you can try guessing. For instance if you have part of the DLL callstack intact then you can guess from context what objects the exe might be operating on and try them out. If the casted object is gibberish then probably it isn't that type (OR it is a pointer invalidation bug and the memory was already freed and reused by something else).
 
 ### If you put the address of a DLL function into the Watch window it will show you the name
 You need to give a context and cast to a function pointer by prefixing the address/register with `{,,CvGameCoreDLL.dll}(void(*)())`.
