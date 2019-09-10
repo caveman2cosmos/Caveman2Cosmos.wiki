@@ -55,3 +55,6 @@ All art except `.bik` files goes into the the `UnpackedArt\art` directory. From 
 
 ## XML
 To-do
+
+# References
+Modders documentation on the forum: https://forums.civfanatics.com/threads/modders-documentation.441325/
