@@ -2,7 +2,7 @@
 There is a video [here](https://youtu.be/QFC6N9kOYmc) that shows how to get setup to develop this mod using Github Desktop.
 
 However I would suggest if you are doing anything non-trivial you should consider using [GitKraken](https://www.gitkraken.com/download/windows64) instead. It is almost as easy to install and setup, but provides more powerful functionality than GitHub Desktop.
-Once you have installed GitKraken you should make sure to change your default `Pull` mode to  [`Pull (rebase)`](https://support.gitkraken.com/working-with-repositories/pushing-and-pulling/#pull-rebase) so we can keep out `master` branch history linear.
+Once you have installed GitKraken you should make sure to change your default `Pull` mode to  [`Pull (rebase)`](https://support.gitkraken.com/working-with-repositories/pushing-and-pulling/#pull-rebase) so we can keep our `master` branch history linear.
 
 ### Steps:
 1. Create a github account.
