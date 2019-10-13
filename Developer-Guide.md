@@ -20,7 +20,7 @@ Once you have installed GitKraken you should make sure to change your default `P
 4. Automatically set Visual Studio debugging settings based on your `Mods` directory location.
 
 # After Setup
-After you have run `DevSetup.bat` once you do not need to run it (or any other update scripts) again. Compiling of the DLL and backing of the FPKs is automated by tools that are run when the game is started.
+After you have run `DevSetup.bat` once you do not need to run it (or any other update scripts) again. Compiling of the DLL and packing of the FPKs is automated by tools that are run when the game is started.
 
 ### FPKLive
 This program keeps .FPK files up to date with content added to the `UnpackedArt` folder. It is run automatically when the game starts up (when our DLL is attached). The first time it runs it will take a while (30s to a minute), as it is making the initial FPK set. On consecutive runs it is a lot faster, as it uses git to determine what files have changed since the initial FPK set was created, and makes a patch containing only those files.
