@@ -50,13 +50,13 @@ Open the `C2C (VS2019).sln` file in the `Sources` directory and start hacking! D
 See [[Debugging the Disassembly]] for a guide on debugging in the EXE.
 
 ## Python
-To-do
+Just start editing.
 
 ## Art
 All art except `.bik` files goes into the the `UnpackedArt\art` directory. From here it is automatically packed by FPKLive as described above.
 
 ## XML
-To-do
+Just start editing.
 
 # References
 Modders documentation on the forum: https://forums.civfanatics.com/threads/modders-documentation.441325/
