@@ -45,7 +45,7 @@ For example:
   `balance(Buildings): pharmacy doesn't give gold any more`  
 
 ## DLL
-Open the `C2C (VS2019).sln` file in the `Sources` directory and start hacking! Debugging settings should have been configured automatically by `DevSetup.bat`, so you can just select a build configuration start debugging.
+Open the `C2C (VS2019).sln` file in the `Sources` directory and start hacking! Debugging settings should have been configured automatically by `DevSetup.bat`, so you can just select a build configuration and start debugging.
 
 See [[Debugging the Disassembly]] for a guide on debugging in the EXE.
 
