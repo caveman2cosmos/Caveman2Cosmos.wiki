@@ -7,8 +7,9 @@ Do **not** try to reuse an existing directory with files already in it, the SVN 
 ### 3. Checkout the repository to the folder.  
 Right click the `Caveman2Cosmos` folder and select 'SVN Checkout...':  
 ![image](https://user-images.githubusercontent.com/1453936/68335598-aa647b00-00d4-11ea-8fd3-90269e152aed.png)  
-Set URL of repsitory to `svn://svn.code.sf.net/p/caveman2cosmos/code/trunk`:  
-![image](https://user-images.githubusercontent.com/1453936/68335728-ee578000-00d4-11ea-9071-7c1ce3ae6def.png)  
+Set URL of repsitory to [`https://svn.code.sf.net/p/caveman2cosmos/code/trunk`](https://svn.code.sf.net/p/caveman2cosmos/code/trunk) (if this doesn't work try 
+ `svn://svn.code.sf.net/p/caveman2cosmos/code/trunk`):  
+![image](https://user-images.githubusercontent.com/1453936/68337674-e8fc3480-00d8-11ea-8403-96c6a34a571c.png)  
 Click OK, and wait for it to complete (this could take a while depending on sourceforge servers and your connection).  
 Check the log doesn't show any obvious errors: sometimes the checkout can fail. If there are errors that relate to the sourceforge server (500 error, timeout, connection error etc.) please delete the folder and restart from 2.
 ### 4. You are done!
