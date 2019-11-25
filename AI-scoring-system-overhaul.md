@@ -16,13 +16,28 @@ This describes the set of values that go into calculating the factor, and where 
 Examples inputs:
 - The state (and maybe evaluation of progress) of wars the player is involved in. 
 - The relative tech progress between the player and the current tech leader.
-- The relative military strength between the player and their neighbours weighted by distance and relationship.
+- The relative military strength between the player and their neighbors weighted by distance and relationship.
+
+# Application
+This describes how the factor is applied to the current score. 
+This would probably be either a straight multiplier or an addition.
+Additions would probably all be applied before multipliers to form a "base score". 
+Multipliers would allow the score to be completely zeroed by particular factors. e.g. Disabling buildings that cost money when the net income is < 0.
+Multipliers that could be 0 should usually be evaluated first in this case, to allow them to "early out" the rest of the calculations. That a multiplier could be zero might be a indicated by a user supplied hint.
 
 # Evaluation Graph
 Factors could be composed in an acyclic graph allowing simplification of nodes, more granularity in caching and reuse between final factor scoring.
 e.g. A node that wants to generate a factor for weighing military strength could be composed of a sum of the other players relative military scores, weighted by distance and relationship. This would break down into:
 - An algorithm node that performs a sum
--   A function node that multiplies two values
--     A value node that calculates relative military score
--     A value node that calculates a distance metric
-This would allow separate caching of the scores and distance metrics, with different cadences of update (don't need to update distance metric every turn for instance, it is a slowly changing thing generally).
+- A function node that multiplies two values
+- A value node that calculates relative military score
+- A value node that calculates a distance metric
+This would allow separate caching of the scores and distance metrics, with different cadences of cache invalidation (we probably don't need to update distance metric every turn for instance, it is a slowly changing thing generally).
+
+```cpp
+
+
+
+
+
+
