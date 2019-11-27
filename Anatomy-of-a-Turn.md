@@ -53,4 +53,56 @@ A break down of what the game does during a turn.
   - Found new religions
   - Found new corporations
   - Do council votes
-  - Reset all plot visibility (this is weird)
+  - Reset all plot visibility (this is weird, and marked as a hack)
+  - Python `PreEndGameTurn` event
+  - Clear a couple of UI flags: end turn message and unit moved
+  - Update AI autoplay counters
+  - Python `EndGameTurn` event
+  - Increment game turn counter:
+    - Update date
+    - Recreate building commerce cache for all cities for all players (this can be cached as it would not change during a turn, however it could follow a lazy update pattern instead)
+    - Set dirty flags: score, turn timer (UI flag), game data (UI flag)
+  - Increment "elapsed" game turn counter (not sure how this differs from the normal game turn counter)
+  - If doing MP simultaneous turns:
+    - Set all players turns active (in a random order, I guess to remove order dependant benefits like building wonders first etc.)
+  - Else if doing simultaneous team turns:
+    - Set turn active for first team with an alive player
+  - Else
+    - Set turn active for first alive player (Pitboss is handled here but I'm not detailing it now)
+  - Update Increasing Difficulty
+  - Update Flexible Difficulty
+  - Update Final Five
+  - Update High to Low
+  - Reset previous peace offer flags for all players
+  - Found corporations
+  - Check for victory conditions
+  - Set UI texture flag dirty (why here and now?)
+  - Tell EXE to do turn (don't know what this actually does!)
+  - Tell EXE to do autosave
+* Update score
+* Update moves:
+  - If doing MP simultaneous turns then randomize player ordering
+  - For each alive player with turn active:
+    - If player is human:
+      - If the player is automated (auto play I guess?):
+        - If the player has any ready but not automated units then call the `AI unit update` for the player now
+      - Update missions for all player unit groups:
+        - If the group is in danger then clear the mission so the player can reconsider (e.g. workers that wake up when enemy are near)
+        - Otherwise if the mission isn't started then start it:
+          - Flag the group as either doing a mission or about to do one (if not all the units can move currently)
+          - If the mission is actually doable:
+            - For a lot of missions only the activity state of the group needs to be set (e.g. sleep, heal, sentry, etc.)
+            - Otherwise if its a Pillage mission there is custom behaviour here
+            - For other mission types that involve moving: 
+              - Best unit is selected for the mission if applicable (only ambush uses this)
+              - Perform mission for each unit in the group (or only the best if one was selected)
+                - Most missions here are implemented as a unit function, there are many (probably mission implementations should be a type, implementing them on the unit itself is clunky and inflexible)
+          - If the plot is visible on screen then update mission timer for animation
+          - If nuke was exploded then always set animation timer (probably we always want it visible for player)
+          - If the group is now NOT busy (i.e. in the middle of an attack animation) then delete the mission if it is over, or continue it as below
+        - Otherwise continue the mission:
+          - (lots of error condition checks that should be asserts instead)
+          - If its a move mission and all units can move:
+            - If the mission was created on this turn or flagged to ignore enemy then just do the move and all units can move then do it
+            - Else if the mission is flagged to reconsider when leaving players territory or nearing enemy units then do the move if safe, otherwise abort the mission
+          - (wip left off at CvSelectionGroup.cpp line 2494)
