@@ -105,4 +105,7 @@ A break down of what the game does during a turn.
           - If its a move mission and all units can move:
             - If the mission was created on this turn or flagged to ignore enemy then just do the move and all units can move then do it
             - Else if the mission is flagged to reconsider when leaving players territory or nearing enemy units then do the move if safe, otherwise abort the mission
-          - (wip left off at CvSelectionGroup.cpp line 2494)
+          - If all units can move then try and do your mission (move missions of a few kinds are implemented here, including unit pickup)
+          - 
+
+
