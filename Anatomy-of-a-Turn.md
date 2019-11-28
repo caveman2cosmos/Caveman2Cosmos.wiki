@@ -87,7 +87,7 @@ A break down of what the game does during a turn.
       - If the player has auto moving units:
         - If the player has any ready but not automated units then do [AI Unit Update](#ai-unit-update) for the player now
       - [Update Missions](#update-missions) for all player unit groups
-      - 
+      - (WIP left off at CvPlayerAI.cpp line 1875)
 
 
 # AI Unit Update
