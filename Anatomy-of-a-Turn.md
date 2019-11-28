@@ -84,12 +84,36 @@ A break down of what the game does during a turn.
   - If doing MP simultaneous turns then randomize player ordering
   - For each alive player with turn active:
     - If player is human:
-      - If the player is automated (auto play I guess?):
-        - If the player has any ready but not automated units then call the `AI unit update` for the player now
+      - If the player has auto moving units:
+        - If the player has any ready but not automated units then do [AI Unit Update](#ai-unit-update) for the player now
       - [Update Missions](#update-missions) for all player unit groups
+      - 
 
-        
+
+# AI Unit Update
+Runs on player
+Introduces something called the group cycle. (Not sure what it is yet!)
+- Do delayed death for all selection groups
+- If the player doesn't have a unit currently busy:
+  - Split up all groups in the group cycle
+  - Do [AI Group Update](#ai-group-update) for each group in the group cycle (in movement priority order if the player is AI, otherwise in default order)
+
+# AI Group Update
+Called on groups.
+- Return immediately if the group isn't AI controlled (owned by non-human player, OR automated by player)
+- Set force update flag if non-human player and not cargo (so AI will reevaluate best mission for units every turn)
+- If forcing update:
+  - Clear current mission
+  - Set activity to awake
+  - Clear force update flag
+  - Cancel any in progress group attack (how can it be possible to be here while in the middle of a group attack? Its a bit weird)
+- Reset caches for edge costs (pathfinding)
+- While the group is doing a group attack or has units ready to move:
+  - (WIP left off at CvSelectionGroupAI.cpp line 159)
+
+
 # Update Missions
+Runs on a unit group
 - If the group is in danger then clear the mission so the player can reconsider (e.g. workers that wake up when enemy are near)
 - Otherwise if the mission isn't started then start it:
     - Flag the group as either doing a mission or about to do one (if not all the units can move currently)
