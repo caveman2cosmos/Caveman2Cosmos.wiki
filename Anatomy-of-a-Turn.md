@@ -86,26 +86,35 @@ A break down of what the game does during a turn.
     - If player is human:
       - If the player is automated (auto play I guess?):
         - If the player has any ready but not automated units then call the `AI unit update` for the player now
-      - Update missions for all player unit groups:
-        - If the group is in danger then clear the mission so the player can reconsider (e.g. workers that wake up when enemy are near)
-        - Otherwise if the mission isn't started then start it:
-          - Flag the group as either doing a mission or about to do one (if not all the units can move currently)
-          - If the mission is actually doable:
-            - For a lot of missions only the activity state of the group needs to be set (e.g. sleep, heal, sentry, etc.)
-            - Otherwise if its a Pillage mission there is custom behaviour here
-            - For other mission types that involve moving: 
-              - Best unit is selected for the mission if applicable (only ambush uses this)
-              - Perform mission for each unit in the group (or only the best if one was selected)
-                - Most missions here are implemented as a unit function, there are many (probably mission implementations should be a type, implementing them on the unit itself is clunky and inflexible)
-          - If the plot is visible on screen then update mission timer for animation
-          - If nuke was exploded then always set animation timer (probably we always want it visible for player)
-          - If the group is now NOT busy (i.e. in the middle of an attack animation) then delete the mission if it is over, or continue it as below
-        - Otherwise continue the mission:
-          - (lots of error condition checks that should be asserts instead)
-          - If its a move mission and all units can move:
-            - If the mission was created on this turn or flagged to ignore enemy then just do the move and all units can move then do it
-            - Else if the mission is flagged to reconsider when leaving players territory or nearing enemy units then do the move if safe, otherwise abort the mission
-          - If all units can move then try and do your mission (move missions of a few kinds are implemented here, including unit pickup)
-          - 
+      - [Update Missions](#update-missions) for all player unit groups
 
+        
+# Update Missions
+- If the group is in danger then clear the mission so the player can reconsider (e.g. workers that wake up when enemy are near)
+- Otherwise if the mission isn't started then start it:
+    - Flag the group as either doing a mission or about to do one (if not all the units can move currently)
+    - If the mission is actually doable:
+    - For a lot of missions only the activity state of the group needs to be set (e.g. sleep, heal, sentry, etc.)
+    - Otherwise if its a Pillage mission there is custom behaviour here
+    - For other mission types that involve moving: 
+        - Best unit is selected for the mission if applicable (only ambush uses this)
+        - Perform mission for each unit in the group (or only the best if one was selected)
+        - Most missions here are implemented as a unit function, there are many (probably mission implementations should be a type, implementing them on the unit itself is clunky and inflexible)
+    - If the plot is visible on screen then update mission timer for animation
+    - If nuke was exploded then always set animation timer (probably we always want it visible for player)
+    - If the group is now NOT busy (i.e. in the middle of an attack animation) then delete the mission if it is over, or continue it as below
+- Otherwise **continue the mission**:
+    - (lots of error condition checks that should be asserts instead)
+    - If its a move mission and all units can move:
+    - If the mission was created on this turn or flagged to ignore enemy then just do the move and all units can move then do it
+    - Else if the mission is flagged to reconsider when leaving players territory or nearing enemy units then do the move if safe, otherwise abort the mission
+    - If all units can move then try and do your mission (move missions of a few kinds are implemented here, including unit pickup)
+    - Show moves to player if appropriate
+    - If the mission was completed:
+    - Select next unit if human player is doing the moving
+    - Pop the mission off the queue
+    - If no units in this group can move and there isn't already a mission pushed, then push a skip mission
+    - Otherwise:
+    - If all the units in the group can still move then jump back up and **continue the mission** again, incrementing the step count
+    - Otherwise if the group isn't busy (animations) and human player is active then cycle the selection (so player can move the next unit)
 
