@@ -109,8 +109,51 @@ Called on groups.
   - Cancel any in progress group attack (how can it be possible to be here while in the middle of a group attack? Its a bit weird)
 - Reset caches for edge costs (pathfinding)
 - While the group is doing a group attack or has units ready to move:
-  - (WIP left off at CvSelectionGroupAI.cpp line 159)
+  - Do direct [Group Attack](#group-attack)
 
+# Group Attack
+This function and DCM Group Stack Attack look basically identical...
+
+- If DCM Stack Attack is enabled then do [DCM Group Stack Attack](#dcm-group-stack-attack) and return
+- If this is a move-attack action we regenerate the path to the target plot (which might be non-adjacent) and select the first plot in the path as our target for this function
+- If we can actually attack (target plot is adjacent or we are air units, flags are set correct etc.)
+  - If we have a best attacker:
+    - Select best defender in target plot, revealing a stealth defender if necessary
+    - Abort now if human and target plot isn't visible (we can do this earlier in the function...)
+    - Declare war now if we cannot enter the target plot without doing so, and are ready to do so (plan is ready etc.)
+    - Mark target plot for battle effects (plot damage)
+    - If DCM Attack Support is enabled then do it now for attackers and defenders (bombardment, air-strikes etc.)
+    - Attack Loop (what is the actual intent of this loop?):
+      - If we don't have a valid attacker then we are done
+      - If there is no defender, try and reveal a stealth defender
+      - If the attack odds of the current attacker are < 68 (percent I guess?) and it's not a stealth unit defending and not a human attacking (why?):
+        - If there are no bombard units left then choose a sacrificial unit as the attacker
+        - Otherwise do a round of bombardment and restart the loop
+        - Callback to Python `doCombat` if it is enabled. If this happens then the loop is exited (this call is probably incoherent, it doesn't appear to consider any of the stuff we just calculated above, perhaps we can remove it?)
+        - If there is a defender then attack the plot
+        - WIP CvSelectionGroup.cpp (line 5488) Need to try and understand the purpose of the attack loop better though. Perhaps refactor out the complicated logic..
+
+# DCM Group Stack Attack
+Code in this is particularly incoherent, after refactoring this explanation will probably be a lot simpler.
+- If attack is possible this turn (within range etc.):
+  - Select best attacker
+    - If there is no non-stealth defender then reveal the best stealth defender for the current attacker (only if the target plot isn't a city though?)
+      - This locks in the first attacker
+    - If attacker is human then abort now if the target plot isn't visible, unless using air units (this could be done way earlier)
+    - Select best defender
+    - Declare war now if we cannot enter the target plot without doing so, and are ready to do so (plan is ready etc.)
+    - Mark target plot for battle effects (plot damage)
+    - If DCM Attack Support is enabled then do it now for attackers and defenders (bombardment, air-strikes etc.)
+    - Attack loop:
+      - Select best attacker unless we locked it in already above due to a stealth unit being revealed (not sure why this is logically correct though? perhaps it is redundant or a premature optimization)
+      - If we don't have a valid attacker then we are done
+      - If there is no defender, try and reveal a stealth defender
+      - If the attack odds of the current attacker are < 68 (percent I guess?) and it's not a stealth unit defending and not a human attacking (why?):
+        - If there are no bombard units left then choose a sacrificial unit as the attacker
+        - Otherwise do a round of bombardment and restart the loop
+      - Callback to Python `doCombat` if it is enabled. If this happens then the loop is exited (this call is probably incoherent, it doesn't appear to consider any of the stuff we just calculated above, perhaps we can remove it?)
+      - Attack plot with selected attacker.
+      - If the group is AI or human automated then set `group attack` flag on the group and exit
 
 # Update Missions
 Runs on a unit group
