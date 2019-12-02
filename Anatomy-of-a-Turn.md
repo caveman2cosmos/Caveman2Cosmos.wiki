@@ -85,13 +85,13 @@ A break down of what the game does during a turn.
   - For each alive player with turn active:
     - If player is human:
       - If the player has auto moving units:
-        - If the player has any ready but not automated units then do [AI Unit Update](#ai-unit-update) for the player now
+        - If the player has any ready but not automated units then do [AI Player Update](#ai-player-update) for the player now
       - [Update Missions](#update-missions) for all player unit groups
-      - (WIP left off at CvPlayerAI.cpp line 1875)
+      - (WIP left off at CvGame.cpp line 8978 ?)
 
 
-# AI Unit Update
-Runs on player
+# AI Player Update
+Runs on player, updates player units
 Introduces something called the group cycle. (Not sure what it is yet!)
 - Do delayed death for all selection groups
 - If the player doesn't have a unit currently busy:
@@ -109,7 +109,33 @@ Called on groups.
   - Cancel any in progress group attack (how can it be possible to be here while in the middle of a group attack? Its a bit weird)
 - Reset caches for edge costs (pathfinding)
 - While the group is doing a group attack or has units ready to move:
-  - Do direct [Group Attack](#group-attack)
+  - If the `group attack` flag is set
+    - Clear `group attack` flag
+    - Do direct [Group Attack](#group-attack) (will set the flag again if an attack should continue)
+  - Otherwise:
+    - Reset pathfinding
+    - Do a standard [AI Unit Update](#ai-unit-update) on the group head unit
+    - Might break from the while loop now if the AI Unit Update requires waiting until the next time slice
+  - Do delayed death, if it happened then exit loop now
+  - If not doing a `group attack` and the `force separate group` flag was set, then separate the group now (split the group up so individual units can get new orders)
+- If the group is still alive, not human and not awaiting a contract result (either tender or search)
+  - If not doing a `group attack` try and do any mission any unit in the group can do (hopefully this is a last resort fallback that rarely happens, also maybe whether units should always try and do something even without some higher level plan should be reconsidered, it's not how humans will play)
+  - If the group still has moves left then skip turn
+
+# AI Unit Update
+Called on a unit.
+ - If the unit can't move:
+  - If the group isn't busy then push a skip mission for this unit (the unit won't be able to help this turn)
+  - Return
+ - Mark the group awake
+ - Call Python update callback, if successful then return now (this is one we should remove, AI should just be restricted to the DLL, for many reasons)
+ - If its a land unit:
+   - If it is on water and can't move on water then skip turn and return
+   - Otherwise if it is in a transport that already moved or has a mission assigned then also skip turn and return (the unit is being taken somewhere so wait for the transport to get there)
+ - If the unit already attacked this turn, then try and do a free action (bombard etc.), and return
+ - If the group is automated call its automation AI (there are loads of them, for workers, explorers etc.)
+ - Otherwise call the base AI unit move for the units AI type (again there are loads)
+ - Update unit garrison assignment (if the unit did something else then it gets unmarked as part of a garrison)
 
 # Group Attack
 This function and DCM Group Stack Attack look basically identical...
@@ -123,15 +149,19 @@ This function and DCM Group Stack Attack look basically identical...
     - Declare war now if we cannot enter the target plot without doing so, and are ready to do so (plan is ready etc.)
     - Mark target plot for battle effects (plot damage)
     - If DCM Attack Support is enabled then do it now for attackers and defenders (bombardment, air-strikes etc.)
-    - Attack Loop (what is the actual intent of this loop?):
+    - `Attack Loop` (what is the actual intent of this loop?):
       - If we don't have a valid attacker then we are done
       - If there is no defender, try and reveal a stealth defender
       - If the attack odds of the current attacker are < 68 (percent I guess?) and it's not a stealth unit defending and not a human attacking (why?):
         - If there are no bombard units left then choose a sacrificial unit as the attacker
         - Otherwise do a round of bombardment and restart the loop
-        - Callback to Python `doCombat` if it is enabled. If this happens then the loop is exited (this call is probably incoherent, it doesn't appear to consider any of the stuff we just calculated above, perhaps we can remove it?)
-        - If there is a defender then attack the plot
-        - WIP CvSelectionGroup.cpp (line 5488) Need to try and understand the purpose of the attack loop better though. Perhaps refactor out the complicated logic..
+      - Callback to Python `doCombat` if it is enabled. If this happens then the loop is exited (this call is probably incoherent, it doesn't appear to consider any of the stuff we just calculated above, perhaps we can remove it?)
+      - If there is a defender then attack the plot
+      - If attacking unit is now fighting:
+        - If human, then remove attacking unit from their group (so further attack can be done with the remaining units)
+        - If automated or not human, and attacking unit is now fighting, set the `group attack` flag
+        - Exit `Attack Loop`
+      - Continue `Attack Loop`
 
 # DCM Group Stack Attack
 Code in this is particularly incoherent, after refactoring this explanation will probably be a lot simpler.
