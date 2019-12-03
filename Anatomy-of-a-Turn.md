@@ -80,25 +80,63 @@ A break down of what the game does during a turn.
   - Tell EXE to do turn (don't know what this actually does!)
   - Tell EXE to do autosave
 * Update score
-* Update moves:
-  - If doing MP simultaneous turns then randomize player ordering
-  - For each alive player with turn active:
-    - If player is human:
-      - If the player has `auto move` flag set (they have some automated units that are yet to move, or are currently moving):
-        - If the player has any groups awaiting orders then do [AI Player Update](#ai-player-update) now (it indicates that the player has ended their turn without giving orders to all groups, so we need to make sure to move any remaining automated units before moving to the next player)
-        - [Update Missions](#update-missions) for all player unit groups
-        - If no units are now busy then we can clear the `auto moves` flag for this player (allowing progress to the next player)
-      - Otherwise:
-        - If the player doesn't have any groups awaiting orders then do [AI Player Update](#ai-player-update) now (it indicates end of player turn, so we need to move all automated units now)
-        - If the player has any units still awaiting orders then disallow automatic ending of the turn (related to the BUG option for auto end turn)
-      - (WIP left off at CvGame.cpp line 8978 ?)
-    - Otherwise:
+* [Update Moves](#update-moves)
+* For each alive player: [Update Timers](#update-timers)
+
+# Update Timers
+Called on a player
+- For each group: (needs to be updated to use an invalidation safe iterator)
+  - For each unit: (needs to be updated to use an invalidation safe iterator)
+    - If the unit is in combat:
+      - Do [Update Combat](#update-combat)
+      - Don't update any more units unless DCM Stack Attack is enabled
+  - If no combat happened then do [Update Mission](#update-mission)
+  - Kill the group if it is marked for death
+- If there are more groups than units then kill any groups with pending delete (this is a bad hack, we just did a kill for all groups in the previous line, fix that instead)
+
+# Update Combat
+This is a 2k+ line function doing the nitty gritty of actual combat actions, so this is a summary:
+- Decrement the combat timer, if it didn't hit zero yet then return (appears to be designed to allow time for animations to play, this might be an appropriate place to check for quick moves once, instead of in the numerous separate places I expect it is actually checked in)
+- If we just finished a round of combat then reselect the previous target
+- Otherwise select the best defender, if there is none found:
+  - If we are doing move-attack then move to the target plot
+  - Clear the attack mission and return
+- If we didn't just finish a round of combat:
+  - If we aren't already fighting then set up combat (and apply some one off things like building defenses)
+  - If the defender can't defend then kill the outright
+  - Otherwise (if we aren't dead, it could happen during combat setup):
+    - Apply commanders
+    - [Resolve Combat](#resolve-combat)
+    - Do animations
+- If we did finish a round of combat:
+  - Apply post combat events (afflictions etc.)
+  - If IDW is enabled do it now
+  - If we died:
+    - Apply healing to defender if there are adjacent units (random roll)
+    - Do optional "Too Badass" escape
+    - Do optional respawn
+    - Do pillage if we won
+  - WIP CvUnit.cpp line 4157
+
+# Update Moves:
+- If doing MP simultaneous turns then randomize player ordering
+- For each alive player with turn active:
+  - If player is human:
+    - If the player has `auto move` flag set (they have some automated units that are yet to move, or are currently moving):
+      - If the player has any groups awaiting orders then do [AI Player Update](#ai-player-update) now (it indicates that the player has ended their turn without giving orders to all groups, so we need to make sure to move any remaining automated units before moving to the next player)
       - [Update Missions](#update-missions) for all player unit groups
-      - If the player doesn't have `auto move` flag set (they have not automated units that are yet to move, or are currently moving):
-        - Do [AI Player Update](#ai-player-update)
-        - If the player doesn't have any busy units and doesn't have any units ready to move then set the `auto move` flag
-      - Otherwise:
-        - If the player doesn't have any busy units then clear the `auto move` flag
+      - If no units are now busy then we can clear the `auto moves` flag for this player (allowing progress to the next player)
+    - Otherwise:
+      - If the player doesn't have any groups awaiting orders then do [AI Player Update](#ai-player-update) now (it indicates end of player turn, so we need to move all automated units now)
+      - If the player has any units still awaiting orders then disallow automatic ending of the turn (related to the BUG option for auto end turn)
+    - (WIP left off at CvGame.cpp line 8978 ?)
+  - Otherwise:
+    - [Update Missions](#update-missions) for all player unit groups
+    - If the player doesn't have `auto move` flag set (they have not automated units that are yet to move, or are currently moving):
+      - Do [AI Player Update](#ai-player-update)
+      - If the player doesn't have any busy units and doesn't have any units ready to move then set the `auto move` flag
+    - Otherwise:
+      - If the player doesn't have any busy units then clear the `auto move` flag
 
 # AI Player Update
 Runs on player, updates player units
