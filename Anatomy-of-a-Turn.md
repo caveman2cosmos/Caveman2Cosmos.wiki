@@ -84,11 +84,21 @@ A break down of what the game does during a turn.
   - If doing MP simultaneous turns then randomize player ordering
   - For each alive player with turn active:
     - If player is human:
-      - If the player has auto moving units:
-        - If the player has any ready but not automated units then do [AI Player Update](#ai-player-update) for the player now
-      - [Update Missions](#update-missions) for all player unit groups
+      - If the player has `auto move` flag set (they have some automated units that are yet to move, or are currently moving):
+        - If the player has any groups awaiting orders then do [AI Player Update](#ai-player-update) now (it indicates that the player has ended their turn without giving orders to all groups, so we need to make sure to move any remaining automated units before moving to the next player)
+        - [Update Missions](#update-missions) for all player unit groups
+        - If no units are now busy then we can clear the `auto moves` flag for this player (allowing progress to the next player)
+      - Otherwise:
+        - If the player doesn't have any groups awaiting orders then do [AI Player Update](#ai-player-update) now (it indicates end of player turn, so we need to move all automated units now)
+        - If the player has any units still awaiting orders then disallow automatic ending of the turn (related to the BUG option for auto end turn)
       - (WIP left off at CvGame.cpp line 8978 ?)
-
+    - Otherwise:
+      - [Update Missions](#update-missions) for all player unit groups
+      - If the player doesn't have `auto move` flag set (they have not automated units that are yet to move, or are currently moving):
+        - Do [AI Player Update](#ai-player-update)
+        - If the player doesn't have any busy units and doesn't have any units ready to move then set the `auto move` flag
+      - Otherwise:
+        - If the player doesn't have any busy units then clear the `auto move` flag
 
 # AI Player Update
 Runs on player, updates player units
