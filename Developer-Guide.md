@@ -33,16 +33,29 @@ This means that you cannot accidentally run the game with an out of date DLL, an
 # Development
 
 ## Conventions
-* Tabs not spaces for all source files and XML
-* Auto CRLF (this is set via .gitattributes file already)
-* `Pull (rebase)` when working in `master`
-* Bigger or controversial changes done in branches, and integrated via Pull Requests to `master`
-* Branch names use `lowercase-hyphen-style`
-* Commits use [conventional commit](https://www.conventionalcommits.org/en/v1.0.0-beta.4/#summary) style for commits players will be interested in (like `type(scope): message`). `fix`, `feat`, `balance`, `perf` are recommended types, `scope` can be whatever makes sense.  
-For example:  
-  `fix(Animation): air bomb animation working again`  
-  `feat(Siege): improved siege mechanics`  
-  `balance(Buildings): pharmacy doesn't give gold any more`  
+- Tabs not spaces for all source files and XML  
+- Auto CRLF (this is set via .gitattributes file already)  
+- `Pull (rebase)` when working in `master`  
+- Bigger or controversial changes done in branches, and integrated via Pull Requests to `master`  
+- Branch names use `lowercase-hyphen-style`  
+- Commits use [conventional commit](https://www.conventionalcommits.org/en/v1.0.0-beta.4/#summary) style for commits players will be interested in, and plain style for other commits.  
+ This includes changes that they can notice in game, and excludes refactoring of our code, new tools, and other such invisible changes.  
+   > **`type(scope): message`**  
+
+   `fix`, `feat`, `balance`, `perf` are the types that are supported. Others types will be ignored, if none of these fit exactly then use `feat`.  
+ `scope` can be whatever makes sense.  
+
+   For example:  
+   - `fix(Animation): air bomb animation working again`  
+   - `feat(Siege): improved siege mechanics`  
+   - `balance(Buildings): pharmacy doesn't give gold any more`  
+
+   Commits for players should be described in a way most C2C players will understand:  
+   - They should refer to general game concepts, mod concepts, units, civics etc.,  
+   - They should NOT refer to code, files, etc.  
+   - They can refer to the related github issue, or link to forum posts where it makes sense.  
+
+   Commits not for players should just use plain commit style (there are [many](https://chris.beams.io/posts/git-commit/) [guides](https://github.com/erlang/otp/wiki/writing-good-commit-messages)). 
 
 ## DLL
 Open the `C2C (VS2019).sln` file in the `Sources` directory and start hacking! Debugging settings should have been configured automatically by `DevSetup.bat`, so you can just select a build configuration and start debugging.
