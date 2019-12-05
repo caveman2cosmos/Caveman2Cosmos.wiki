@@ -116,7 +116,37 @@ This is a 2k+ line function doing the nitty gritty of actual combat actions, so 
     - Do optional "Too Badass" escape
     - Do optional respawn
     - Do pillage if we won
-  - WIP CvUnit.cpp line 4157
+  - Otherwise if the defender died:
+    - Apply any War Weariness changes
+    - Apply IDW for victory
+    - Possible healing to attacker (and their group) if there are adjacent units (random roll)
+    - Possible defender retreat
+    - Possible defender respawn
+    - Possible pillaging by attacker
+    - Optional defender suicide or capture
+    - Move attacking group into attacked plot if possible
+    - Clear attacking group mission queue if group cannot move
+  - Otherwise if the defender withdrew:
+    - If attacking a city plot:
+      - If attacker Stampede/Onslaught then do extra attack on target plot
+      - Otherwise move the group if possible, and clear the mission if the group has no moves left
+    - Otherwise if the retreat plot is valid:
+      - Retreat the defender
+      - If attacker Stampede/Onslaught then do extra attack on target plot
+      - Otherwise move the group if possible, and clear the mission if the group has no moves left
+    - Otherwise clear the mission if the group has no moves left
+  - Otherwise if the attacker is repelled:
+    - If attacker Stampede/Onslaught then do extra attack on target plot
+    - Otherwise clear the mission if the group has no moves left
+  - Otherwise if the defender is knocked back:
+    - If the defender isn't in a city then retreat them to another plot
+    - If attacker Stampede/Onslaught then do extra attack on target plot
+    - Otherwise set defender ready to be captured by attacker (not sure what this is)
+    - Move the group if possible, and clear the mission if the group has no moves left
+  - Otherwise if the attacker withdrew:
+    - If attacker Stampede/Onslaught then do extra attack on target plot
+    - Otherwise clear the mission if the group has no moves left
+  - Otherwise clear the mission if the group has no moves left
 
 # Update Moves:
 - If doing MP simultaneous turns then randomize player ordering
