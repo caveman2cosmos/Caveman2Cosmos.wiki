@@ -18,16 +18,7 @@ A break down of what the game does during a turn.
   - Update scores
   - Update and apply all properties
   - Deals update: verify they are valid, and update AI scores for them
-  - Do turn for each team:
-    - Increment some counters that indicate times that certain states have existed between teams (e.g. war, peace, contract, pacts etc.)
-    - Do barbarian update (document this separately)
-    - Decrement some counters that indicate how long certain states should remain between certain teams (espionage)
-    - Update allow-tech-trading flag for every tech based on the tech brokering flag (this should be done more sensibly, this is overkill, why not just check the option as well when you check the flag?)
-    - Decay war-weariness vs all other teams
-    - Globe circumnavigation check
-    - Update worst enemy of this team
-    - Update team players area targets - each land area has a target city in it, this will be recalculated at 33% chance per turn (seems arbitrary, how about scaling this by game speed and making it more consistent?)
-    - AI only: do war planning (document this separately)
+  - For each team call [Do Team Turn](#do-team-turn)
   - Do turn for each map plot:
     - Update counters for ownership duration
     - Update improvement counter and apply upgrades
@@ -82,6 +73,18 @@ A break down of what the game does during a turn.
 * Update score
 * [Update Moves](#update-moves)
 * For each alive player: [Update Timers](#update-timers)
+
+# Do Team Turn
+Called on a Team.
+- Increment some counters that indicate times that certain states have existed between teams (e.g. war, peace, contract, pacts etc.)
+- Do barbarian update (document this separately)
+- Decrement some counters that indicate how long certain states should remain between certain teams (espionage)
+- Update allow-tech-trading flag for every tech based on the tech brokering flag (this should be done more sensibly, this is overkill, why not just check the option as well when you check the flag?)
+- Decay war-weariness vs all other teams
+- Globe circumnavigation check
+- Update worst enemy of this team
+- Update team players area targets - each land area has a target city in it, this will be recalculated at 33% chance per turn (seems arbitrary, how about scaling this by game speed and making it more consistent?)
+- AI only: do war planning (document this separately)
 
 # Update Timers
 Called on a player
@@ -147,6 +150,41 @@ This is a 2k+ line function doing the nitty gritty of actual combat actions, so 
     - If attacker Stampede/Onslaught then do extra attack on target plot
     - Otherwise clear the mission if the group has no moves left
   - Otherwise clear the mission if the group has no moves left
+NOTES: Obviously there is some structural refactoring that would simplify this function a lot.
+
+# Resolve Combat
+Called on a unit (attacker) against another unit (defender). A big function, only summary of logic is presented here.
+- Calculate a bunch of stats like initial strength, probabilities of various things happening etc.
+- If Vanilla Combat Engine setting is enabled then we calculate basic combat values here once
+- Apply collateral combat damage
+- Loop:
+  - If Vanilla Combat Engine is not enabled we recalculate basic combat values here (every iteration)
+  - Calculate a bunch of per iteration combat values (dice rolls)
+  - Do Breakdown if appropriate
+  - Defender round:
+    - Possible attacker withdrawal
+    - Apply damage to attacker
+    - Status checks (stun, crit, cold)
+    - Ranged first strikes
+    - More status checks (repel etc.)
+    - Afflictions
+  - Attacker round:
+    - Possible attacker withdrawal due to damage, break combat loop
+    - Possible defender withdrawal, exit combat
+    - Apply damage to defender
+    - Status checks (stun, crit, cold)
+    - Ranged first strikes
+    - Knockback and attacker affliction
+  - Update available actions (decreasing a bunch of counters)
+  - If attacker is dead:
+    - Give defender xp
+    - Break combat loop
+  - Otherwise if defender is dead:
+    - Apply flanking damage
+    - Give attacker xp
+  - Apply battlefield promotions
+  - Apply dynamic xp if enabled
+  - Apply commerce attacks (reduces commerce in city)
 
 # Update Moves:
 - If doing MP simultaneous turns then randomize player ordering
