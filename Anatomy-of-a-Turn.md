@@ -1,4 +1,4 @@
-A break down of what the game does during a turn.
+A break down of what the game does during a turn (to a fairly arbitrary level of detail).
 
 `CvGame::update()` - the main entry point
 - Update plot paging
