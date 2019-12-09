@@ -1,78 +1,89 @@
 A break down of what the game does during a turn.
 
 `CvGame::update()` - the main entry point
-* Update plot paging
-* Optional first time initialization, happens once after a game is loaded (this should be moved somewhere more appropriate if possible, like the initialization functions) 
+- Update plot paging
+- Optional first time initialization, happens once after a game is loaded (this should be moved somewhere more appropriate if possible, like the initialization functions) 
   - plot groups hash update
   - great wall update
   - city visibility update
   - game option constraint enforcement
   - some fairly arbitrary looking caching of specific CvInfoBase type indices (we could probably just generate code for this to get lookup speed improvement for all types)
   - some other caching that should probably be done elsewhere, or lazily
-* Another **one time** initialization of player specific SM values (this is broken, see #275)
-* ### Begin time sliced turn
-* Python `gameUpdate` event is sent
-* Autosave happens if its the first time slice
-* If no player turns are started then start a turn:
-  - Reset some global caches: shrines (?) and cultural victory
-  - Update scores
-  - Update and apply all properties
-  - Deals update: verify they are valid, and update AI scores for them
-  - For each team call [Do Team Turn](#do-team-turn)
-  - Do turn for each map plot:
-    - Update counters for ownership duration
-    - Update improvement counter and apply upgrades
-    - Heal defense damage
-    - Clear bombard flag
-    - Feature update:
-      - Decay battle effects
-      - Remove feature based on chance
-      - Add feature based on chance
-    - Culture update:
-      - Apply culture from improvements (super forts)
-      - Trigger revolts in undefended super forts (it only requires one defending unit to stop revolt entirely, this seems a bit gamey, it should be a probability modifier)
-      - Trigger revolts in cities
-    - Move all units to valid plots (or delete them if this is impossible - seems harsh, how about just teleport to capital?)
-    - Apply claims from units
-    - Apply resource depletion 
-    - Clear ownership of dead players
-  - Create barb cities
-  - Create neanderthal cities (it uses a bool flag in the barb city function, fix this)
-  - Create barb units
-  - Create NPC spawns (after enough time has passed from the game start)
-  - Apply global warming
-  - Found new religions
-  - Found new corporations
-  - Do council votes
-  - Reset all plot visibility (this is weird, and marked as a hack)
-  - Python `PreEndGameTurn` event
-  - Clear a couple of UI flags: end turn message and unit moved
-  - Update AI autoplay counters
-  - Python `EndGameTurn` event
-  - Increment game turn counter:
-    - Update date
-    - Recreate building commerce cache for all cities for all players (this can be cached as it would not change during a turn, however it could follow a lazy update pattern instead)
-    - Set dirty flags: score, turn timer (UI flag), game data (UI flag)
-  - Increment "elapsed" game turn counter (not sure how this differs from the normal game turn counter)
-  - If doing MP simultaneous turns:
-    - Set all players turns active (in a random order, I guess to remove order dependant benefits like building wonders first etc.)
-  - Else if doing simultaneous team turns:
-    - Set turn active for first team with an alive player
-  - Else
-    - Set turn active for first alive player (Pitboss is handled here but I'm not detailing it now)
-  - Update Increasing Difficulty
-  - Update Flexible Difficulty
-  - Update Final Five
-  - Update High to Low
-  - Reset previous peace offer flags for all players
-  - Found corporations
-  - Check for victory conditions
-  - Set UI texture flag dirty (why here and now?)
-  - Tell EXE to do turn (don't know what this actually does!)
-  - Tell EXE to do autosave
-* Update score
-* [Update Moves](#update-moves)
-* For each alive player: [Update Timers](#update-timers)
+- Another **one time** initialization of player specific SM values (this is broken, see #275)
+- ### Begin time sliced turn
+  - Python `gameUpdate` event is sent
+  - Autosave happens if its the first time slice
+  - If no player turns are started then [Do Game Turn](#do-game-turn)
+  - Update score
+  - [Update Moves](#update-moves)
+  - For each alive player: [Update Timers](#update-timers)
+  - Update turn timers, automatically ending player turns if they run out of time
+  - Update all city plot assignments (where they are marked dirty)
+  - Update player alive state based on game rule (Require Complete Kills being the main one)
+  - If all human players are dead then Game Over now!
+  - Increment turn slice counter
+  - If not MP and active player has only automated units or didn't start their turn yet, and Minimize AI Turn is on, then loop back to [Begin time sliced turn](#begin-time-sliced-turn)
+
+# Do Game Turn
+- Reset some global caches: shrines (?) and cultural victory
+- Update scores
+- Update and apply all properties
+- Deals update: verify they are valid, and update AI scores for them
+- For each team call [Do Team Turn](#do-team-turn)
+- [Do Map Turn](#do-map-turn)
+- Create barb cities
+- Create neanderthal cities (it uses a bool flag in the barb city function, fix this)
+- Create barb units
+- Create NPC spawns (after enough game turns have passed)
+- Apply global warming
+- Update religious holy cities (if the holy city was destroyed it moves here)
+- Update corporation headquarters (if the headquarters city was destroyed it moves here)
+- Do council votes
+- Reset all plot visibility (this is weird, and marked as a hack)
+- Python `PreEndGameTurn` event
+- Clear a couple of UI flags (end turn message and unit moved)
+- Update AI autoplay counters
+- Python `EndGameTurn` event
+- Increment game turn counter:
+  - Update date
+  - Recreate building commerce cache for all cities for all players (this can be cached as it would not change during a turn, however it could follow a lazy update pattern instead)
+  - Set dirty flags: score, turn timer (UI flag), game data (UI flag)
+- Increment "elapsed" game turn counter (not sure how this differs from the normal game turn counter)
+- If doing MP simultaneous turns:
+  - Set all players turns active (in a random order, I guess to remove order dependant benefits like building wonders first etc.)
+- Else if doing simultaneous team turns:
+  - Set turn active for first team with an alive player
+- Else
+  - Set turn active for first alive player (Pitboss is handled here but I'm not detailing it now)
+- Update Increasing Difficulty
+- Update Flexible Difficulty
+- Update Final Five
+- Update High to Low
+- Reset previous peace offer flags for all players
+- Found corporations (if Realistic Corporations is enabled)
+- Check for victory conditions
+- Set UI texture flag dirty (why here and now?)
+- Tell EXE to do turn (don't know what this actually does!)
+- Tell EXE to do autosave
+
+# Do Map Turn
+- Do turn for each map plot:
+  - Update counters for ownership duration
+  - Update improvement counter and apply upgrades
+  - Heal defense damage
+  - Clear bombard flag
+  - Feature update:
+    - Decay battle effects
+    - Remove feature based on chance
+    - Add feature based on chance
+  - Culture update:
+    - Apply culture from improvements (super forts)
+    - Trigger revolts in undefended super forts (it only requires one defending unit to stop revolt entirely, this seems a bit gamey, it should be a probability modifier)
+    - Trigger revolts in cities
+  - Move all units to valid plots (or delete them if this is impossible - seems harsh, how about just teleport to capital?)
+  - Apply claims from units
+  - Apply resource depletion 
+  - Clear ownership of dead players
 
 # Do Team Turn
 Called on a Team.
@@ -85,6 +96,26 @@ Called on a Team.
 - Update worst enemy of this team
 - Update team players area targets - each land area has a target city in it, this will be recalculated at 33% chance per turn (seems arbitrary, how about scaling this by game speed and making it more consistent?)
 - AI only: do war planning (document this separately)
+
+# Update Moves:
+- If doing MP simultaneous turns then randomize player ordering
+- For each alive player with turn active:
+  - If player is human:
+    - If the player has `auto move` flag set (they have some automated units that are yet to move, or are currently moving):
+      - If the player has any groups awaiting orders then do [AI Player Update](#ai-player-update) now (it indicates that the player has ended their turn without giving orders to all groups, so we need to make sure to move any remaining automated units before moving to the next player)
+      - [Update Missions](#update-missions) for all player unit groups
+      - If no units are now busy then we can clear the `auto moves` flag for this player (allowing progress to the next player)
+    - Otherwise:
+      - If the player doesn't have any groups awaiting orders then do [AI Player Update](#ai-player-update) now (it indicates end of player turn, so we need to move all automated units now)
+      - If the player has any units still awaiting orders then disallow automatic ending of the turn (related to the BUG option for auto end turn)
+    - (WIP left off at CvGame.cpp line 8978 ?)
+  - Otherwise:
+    - [Update Missions](#update-missions) for all player unit groups
+    - If the player doesn't have `auto move` flag set (they have not automated units that are yet to move, or are currently moving):
+      - Do [AI Player Update](#ai-player-update)
+      - If the player doesn't have any busy units and doesn't have any units ready to move then set the `auto move` flag
+    - Otherwise:
+      - If the player doesn't have any busy units then clear the `auto move` flag
 
 # Update Timers
 Called on a player
@@ -185,26 +216,6 @@ Called on a unit (attacker) against another unit (defender). A big function, onl
   - Apply battlefield promotions
   - Apply dynamic xp if enabled
   - Apply commerce attacks (reduces commerce in city)
-
-# Update Moves:
-- If doing MP simultaneous turns then randomize player ordering
-- For each alive player with turn active:
-  - If player is human:
-    - If the player has `auto move` flag set (they have some automated units that are yet to move, or are currently moving):
-      - If the player has any groups awaiting orders then do [AI Player Update](#ai-player-update) now (it indicates that the player has ended their turn without giving orders to all groups, so we need to make sure to move any remaining automated units before moving to the next player)
-      - [Update Missions](#update-missions) for all player unit groups
-      - If no units are now busy then we can clear the `auto moves` flag for this player (allowing progress to the next player)
-    - Otherwise:
-      - If the player doesn't have any groups awaiting orders then do [AI Player Update](#ai-player-update) now (it indicates end of player turn, so we need to move all automated units now)
-      - If the player has any units still awaiting orders then disallow automatic ending of the turn (related to the BUG option for auto end turn)
-    - (WIP left off at CvGame.cpp line 8978 ?)
-  - Otherwise:
-    - [Update Missions](#update-missions) for all player unit groups
-    - If the player doesn't have `auto move` flag set (they have not automated units that are yet to move, or are currently moving):
-      - Do [AI Player Update](#ai-player-update)
-      - If the player doesn't have any busy units and doesn't have any units ready to move then set the `auto move` flag
-    - Otherwise:
-      - If the player doesn't have any busy units then clear the `auto move` flag
 
 # AI Player Update
 Runs on player, updates player units
