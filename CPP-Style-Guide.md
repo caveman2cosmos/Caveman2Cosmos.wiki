@@ -22,7 +22,7 @@ Namespaces use `lowercase`, and should be short (preferably less than 6 letters)
 
 # Functions
 **Prefer short functions.** It is very rare that a function length of > 100 lines is justifiable, it almost always indicates a poor implementation of the authors intent. This is seen *everywhere* in the legacy code, e.g. many hand rolled algorithms (find, accumulate, transform) that could easily use the `stl` or `boost` ones instead, poorly formed branching where clauses are repeated, much copy pasted code.  
-**Functions should perform a single logical operation.** See the [core guidelines](https://github.com/isocpp/CppCoreGuidelines/blob/master/CppCoreGuidelines.md#Rf-logical).  
+**Functions should [perform a single logical operation](https://github.com/isocpp/CppCoreGuidelines/blob/master/CppCoreGuidelines.md#Rf-logical).**  
 **Prefer declaring variables where they are used.** The legacy code tends to declare variables at the start of a function. This is [very bad practice](https://stackoverflow.com/a/3773458/6402065). Instead declare variables as close to where they are used as possible, including within loop scope. This goes for most types, including strings, temporaries, pointers, integrals.  
 ```cpp
 // Bad:
