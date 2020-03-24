@@ -36,7 +36,9 @@ This means that you cannot accidentally run the game with an out of date DLL, an
 - Tabs not spaces for all source files and XML  
 - Auto CRLF (this is set via .gitattributes file already)  
 - `Pull (rebase)` when working in `master`  
-- Bigger or controversial changes done in branches, and integrated via Pull Requests to `master`  
+- Bigger or controversial changes done in branches, and integrated via Pull Requests to `master`
+- **Constrain pull requests to individual changes where possible** - Simple changes are more easily integrated and tested. Pull requests with many changes, where there are issues with one change in particular, will delay the integration of all changes. Pull requests that change or add large amounts of functionality are harder to test and will take much longer to integrate, increasing the likelihood of conflicts.
+- **Avoid refactoring and formatting changes mixed with functional changes** - Behavior altering changes (fixes, enhancements and new features) mixed with style changes or refactoring cleanup make changes more difficult to integrate. Please consider splitting these changes so they can more easily be individually integrated. 
 - Branch names use `lowercase-hyphen-style`  
 - Commits use [conventional commit](https://www.conventionalcommits.org/en/v1.0.0-beta.4/#summary) style for commits players will be interested in, and plain style for other commits.  
  This includes changes that they can notice in game, and excludes refactoring of our code, new tools, and other such invisible changes.  
