@@ -66,6 +66,7 @@ See [[Debugging the Disassembly]] for a guide on debugging in the EXE.
 
 ## Python
 Just start editing.
+[Short guide to python performance testing.](https://github.com/caveman2cosmos/Caveman2Cosmos/pull/695#issuecomment-712147969)
 
 ## Art
 All art except `.bik` files goes into the the `UnpackedArt\art` directory. From here it is automatically packed by FPKLive as described above.
