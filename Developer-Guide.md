@@ -8,6 +8,7 @@ Once you have installed GitKraken you should make sure to change your default `P
 1. Create a github account.
 2. If you are a core dev then request access to the main repository via forums or discord, otherwise create your own fork to work in.
 3. Install [GitKraken](https://www.gitkraken.com/download/windows64).
+ 3a. Make sure you have git tools installed: [Installing Git]( https://git-scm.com/book/en/v2/Getting-Started-Installing-Git)
 4. Clone the main repo (if you are a core dev) or your fork, somewhere OTHER than the `Mods` folder. e.g. `My Documents` or your `Desktop`.
 5. Set `Pull` mode to `Pull (rebase)`.
 6. Run `DevSetup.bat` in the repository root and follow the instructions (really just read the blurbs if you want to know what it is doing, there isn't anything you need to do except press a key to step through the process). If you run into problems here please ask on the forums or discord for support. You might need to restart after running this.
