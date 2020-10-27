@@ -5,9 +5,11 @@ These factors can be categorized across a few different dimensions: scope, input
 # Scope
 This describes how widely applicable this factor is. e.g. Do the inputs of the factor vary between players, or cities, or buildings?
 The scope could be any combination of the following:
-Player - the factor varies per player
-City - the factor varies per city
-Building - the factor varies per building
+* Player - the factor varies per player
+* City - the factor varies per city
+* Building - the factor varies per building
+
+
 It could be possible for instance for a factor to *only* vary per building: this would make it a constant on that building.
 Or it could vary per player per building: it is a constant on the building that varies by some state that is specific to the player (e.g. war/peace).
 
