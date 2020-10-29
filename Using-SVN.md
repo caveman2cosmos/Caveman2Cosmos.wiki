@@ -12,6 +12,7 @@ Set URL of repsitory to [`https://svn.code.sf.net/p/caveman2cosmos/code/trunk`](
 ![image](https://user-images.githubusercontent.com/1453936/68337674-e8fc3480-00d8-11ea-8403-96c6a34a571c.png)  
 Click OK, and wait for it to complete (this could take a while depending on sourceforge servers and your connection).  
 Check the log doesn't show any obvious errors: sometimes the checkout can fail. If there are errors that relate to the sourceforge server (500 error, timeout, connection error etc.) please delete the folder and restart from 2.
+If you have an 'access is denied' error, you may need to [provide full controls](https://hellowahab.wordpress.com/2012/03/16/cant-create-directory-svn-access-is-denied/).
 ### 4. You are done!
 Well, not quite. You still need to actually enable the mod if you have not done so already. There are a few methods for doing this:
 1. Simply run Beyond the Sword, and select Load Mod in the main menu, and select Caveman2Cosmos.
