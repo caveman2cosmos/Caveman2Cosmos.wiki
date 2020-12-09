@@ -65,8 +65,11 @@ Open the `C2C (VS2019).sln` file in the `Sources` directory and start hacking! D
 
 See [[Debugging the Disassembly]] for a guide on debugging in the EXE.
 
+[Short guide to turn time profiling.](https://forums.civfanatics.com/threads/profiling-for-turn-time-processing-speed-evaluation.647813/)
+
 ## Python
 Just start editing.
+
 [Short guide to python performance testing.](https://github.com/caveman2cosmos/Caveman2Cosmos/pull/695#issuecomment-712147969)
 
 ## Art
