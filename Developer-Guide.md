@@ -70,6 +70,8 @@ See [[Debugging the Disassembly]] for a guide on debugging in the EXE.
 ## Python
 Just start editing.
 
+[BTS Python API.](http://civ4bug.sourceforge.net/PythonAPI/)
+
 [Short guide to python performance testing.](https://github.com/caveman2cosmos/Caveman2Cosmos/pull/695#issuecomment-712147969)
 
 ## Art
