@@ -67,6 +67,10 @@ See [[Debugging the Disassembly]] for a guide on debugging in the EXE.
 
 [Short guide to turn time profiling.](https://forums.civfanatics.com/threads/profiling-for-turn-time-processing-speed-evaluation.647813/)
 
+### Logging
+* In dll, it is recommended to use logBBAI, example: `logBBAI("City %S has threat level %d", getName().GetCString(), iOurThreat);`
+* For temp examination, logMsg is useful for directing output to a specific file, example: `logging::logMsg("Test.log", "Culture level %d", iLevel);`
+
 ## Python
 Just start editing.
 
