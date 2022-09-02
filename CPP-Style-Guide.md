@@ -45,4 +45,4 @@ int value = calculateValue();
 > `findBestDefenderWithMinStrength(plot, 5, UnitAI::Defensive)` -- it is easy to assume that the min strength is 5.  
 
 # Reference vs Pointer
-Nightinggale: Vanilla uses pointers in cases where references should be considered instead. They compile to the same thing, but references can't be NULL. This way having an argument or return value as a reference instead of a pointer is telling future programmers that this function doesn't handle NULL.
+**Nightinggale:** Vanilla uses [pointers in cases where references should be considered instead](https://www.geeksforgeeks.org/passing-by-pointer-vs-passing-by-reference-in-c/). They compile to the same thing, but references can't be NULL. This way having an argument or return value as a reference instead of a pointer is telling future programmers that this function doesn't handle NULL.
